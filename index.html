@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>🚀 متجر Dilovan</title>
+</head>
+<body>
+  <h2>إضافة منتج جديد 🛒</h2>
+  <input id="name" type="text" placeholder="اسم المنتج"><br>
+  <input id="price" type="number" placeholder="السعر"><br>
+  <input id="qty" type="number" placeholder="الكمية"><br>
+  <button onclick="saveData()">💾 حفظ</button>
+
+  <h2>📦 قائمة المنتجات</h2>
+  <ul id="productList"></ul>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js"></script>
+  <script>
+    // ضع بيانات مشروعك هون
+    const firebaseConfig = {
+      apiKey: "YOUR-API-KEY",
+      authDomain: "YOUR-PROJECT.firebaseapp.com",
+      databaseURL: "https://YOUR-PROJECT-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "YOUR-PROJECT-ID",
+      storageBucket: "YOUR-PROJECT.appspot.com",
+      messagingSenderId: "YOUR-SENDER-ID",
+      appId: "YOUR-APP-ID"
+    };
+
+    const app = firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // حفظ منتج
+    function saveData() {
+      const name = document.getElementById('name').value;
+      const price = document.getElementById('price').value;
+      const qty = document.getElementById('qty').value;
+      const id = Date.now();
+
+      db.ref("products/" + id).set({
+        name: name,
+        price: price,
+        qty: qty
+      });
+
+      alert("✅ تم الحفظ!");
+    }
+
+    // عرض المنتجات
+    const list = document.getElementById("productList");
+    db.ref("products").on("value", (snapshot) => {
+      list.innerHTML = "";
+      snapshot.forEach((child) => {
+        const item = child.val();
+        const li = document.createElement("li");
+        li.textContent = `${item.name} - ${item.price}$ (x${item.qty})`;
+        list.appendChild(li);
+      });
+    });
+  </script>
+</body>
+</html>
